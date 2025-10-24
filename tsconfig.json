@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "resolveJsonModule": true,
+    "baseUrl": "./src",
+    "paths": {
+      "@config/*": ["config/*"],
+      "@auth/*": ["features/auth/*"],
+      "@dashboard/*": ["features/dashboard/*"],
+      "@shared/*": ["shared/*"],
+      "@types/*": ["types/*"]
+    }
+  },
+  "include": ["src", "tests"],
+  "ts-node": {
+    "esm": true,
+    "transpileOnly": true
+  }
+}
