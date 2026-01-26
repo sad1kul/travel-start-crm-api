@@ -54,6 +54,59 @@ export interface ActivityRecord {
   createdAt: string;
 }
 
+export interface CompanyProfile {
+  legalName: string;
+  tradingName: string;
+  contactEmail: string;
+  contactPhone: string;
+  address: {
+    line1: string;
+    line2?: string;
+    city: string;
+    country: string;
+  };
+  pos: {
+    country: string;
+    city: string;
+    market: string;
+  };
+}
+
+export type PartnerType = "airline" | "agency";
+export type PartnerStatus = "active" | "planned" | "inactive";
+
+export interface PartnerRecord {
+  id: string;
+  name: string;
+  type: PartnerType;
+  market: string;
+  status: PartnerStatus;
+}
+
+export type AgentRole = "agent" | "supervisor" | "admin";
+export type AgentStatus = "active" | "inactive";
+
+export interface AgentRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  officeId: string;
+  agentId: string;
+  role: AgentRole;
+  status: AgentStatus;
+}
+
+export type CapabilityStatus = "available" | "planned" | "not_supported";
+
+export interface CapabilityRecord {
+  id: string;
+  key: string;
+  name: string;
+  category: string;
+  description: string;
+  status: CapabilityStatus;
+}
+
 type RefreshTokenRecord = {
   token: string;
   userId: string;
@@ -183,6 +236,160 @@ const activities: ActivityRecord[] = [
 
 const refreshTokens = new Map<string, RefreshTokenRecord>();
 
+let companyProfile: CompanyProfile = {
+  legalName: "Travel Start Holdings (Pty) Ltd",
+  tradingName: "Travel Start",
+  contactEmail: "ops@travelstart.com",
+  contactPhone: "+27 11 123 4567",
+  address: {
+    line1: "1 Travel Start Way",
+    line2: "Rosebank",
+    city: "Johannesburg",
+    country: "South Africa"
+  },
+  pos: {
+    country: "TBD",
+    city: "TBD",
+    market: "TBD"
+  }
+};
+
+const partners: PartnerRecord[] = [
+  {
+    id: "p-001",
+    name: "Emirates",
+    type: "airline",
+    market: "UAE",
+    status: "planned"
+  },
+  {
+    id: "p-002",
+    name: "Qatar Airways",
+    type: "airline",
+    market: "Qatar",
+    status: "planned"
+  },
+  {
+    id: "p-003",
+    name: "Travel Start B2B Network",
+    type: "agency",
+    market: "Global",
+    status: "active"
+  }
+];
+
+function createPartnerId() {
+  return `p-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const agents: AgentRecord[] = [
+  {
+    id: "a-001",
+    fullName: "Travel Start Agent",
+    email: "agent@travelstart.com",
+    officeId: "DXB123",
+    agentId: "AG-4581",
+    role: "agent",
+    status: "active"
+  },
+  {
+    id: "a-002",
+    fullName: "NDC Supervisor",
+    email: "supervisor@travelstart.com",
+    officeId: "DXB123",
+    agentId: "AG-6002",
+    role: "supervisor",
+    status: "active"
+  }
+];
+
+function createAgentId() {
+  return `a-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const capabilities: CapabilityRecord[] = [
+  {
+    id: "cap-001",
+    key: "offer_search",
+    name: "Offer Search",
+    category: "Shopping",
+    description: "Search for available offers and itineraries.",
+    status: "planned"
+  },
+  {
+    id: "cap-002",
+    key: "offer_price",
+    name: "Offer Price",
+    category: "Shopping",
+    description: "Price and reprice offers before order creation.",
+    status: "planned"
+  },
+  {
+    id: "cap-003",
+    key: "order_create",
+    name: "Order Create",
+    category: "Order",
+    description: "Create orders from selected offers.",
+    status: "planned"
+  },
+  {
+    id: "cap-004",
+    key: "order_retrieve",
+    name: "Order Retrieve",
+    category: "Order",
+    description: "Retrieve existing orders and details.",
+    status: "planned"
+  },
+  {
+    id: "cap-005",
+    key: "order_change",
+    name: "Order Change",
+    category: "Order",
+    description: "Modify an existing order or itinerary.",
+    status: "planned"
+  },
+  {
+    id: "cap-006",
+    key: "order_cancel",
+    name: "Order Cancel/Refund",
+    category: "Order",
+    description: "Cancel or refund orders.",
+    status: "planned"
+  },
+  {
+    id: "cap-007",
+    key: "payment",
+    name: "Payment",
+    category: "Payments",
+    description: "Collect payment and settle orders.",
+    status: "planned"
+  },
+  {
+    id: "cap-008",
+    key: "ticketing",
+    name: "Ticketing",
+    category: "Fulfillment",
+    description: "Issue tickets for confirmed orders.",
+    status: "planned"
+  },
+  {
+    id: "cap-009",
+    key: "seat_selection",
+    name: "Seat Selection",
+    category: "Servicing",
+    description: "Select and update seats.",
+    status: "not_supported"
+  },
+  {
+    id: "cap-010",
+    key: "ancillaries",
+    name: "Ancillaries",
+    category: "Servicing",
+    description: "Add baggage and extra services.",
+    status: "planned"
+  }
+];
+
 export const dataStore = {
   async findUserByCredentials(officeId: string, agentId: string) {
     return users.find((u) => u.officeId === officeId && u.agentId === agentId) ?? null;
@@ -228,5 +435,51 @@ export const dataStore = {
   },
   async revokeRefreshToken(token: string) {
     refreshTokens.delete(token);
+  },
+  getCompanyProfile() {
+    return companyProfile;
+  },
+  updateCompanyProfile(profile: CompanyProfile) {
+    companyProfile = { ...profile };
+    return companyProfile;
+  },
+  getPartners() {
+    return partners.slice();
+  },
+  addPartner(payload: Omit<PartnerRecord, "id">) {
+    const record: PartnerRecord = { id: createPartnerId(), ...payload };
+    partners.push(record);
+    return record;
+  },
+  removePartner(id: string) {
+    const index = partners.findIndex((partner) => partner.id === id);
+    if (index === -1) {
+      return null;
+    }
+    const [removed] = partners.splice(index, 1);
+    return removed;
+  },
+  getAgents() {
+    return agents.slice();
+  },
+  addAgent(payload: Omit<AgentRecord, "id">) {
+    const record: AgentRecord = { id: createAgentId(), ...payload };
+    agents.unshift(record);
+    return record;
+  },
+  removeAgent(id: string) {
+    const index = agents.findIndex((agent) => agent.id === id);
+    if (index === -1) {
+      return null;
+    }
+    const [removed] = agents.splice(index, 1);
+    return removed;
+  },
+  getCapabilities() {
+    return capabilities.slice();
+  },
+  updateCapabilities(items: CapabilityRecord[]) {
+    capabilities.splice(0, capabilities.length, ...items);
+    return capabilities.slice();
   }
 };

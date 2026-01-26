@@ -8,6 +8,7 @@ import { errorHandler } from "@shared/middleware/error-handler";
 import authRoutes from "@auth/auth.routes";
 import dashboardRoutes from "@dashboard/dashboard.routes";
 import { requireAuth } from "@auth/auth.middleware";
+import settingsRoutes from "./features/settings/settings.routes";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/auth", authRoutes);
 app.use(requireAuth, dashboardRoutes);
+app.use(requireAuth, settingsRoutes);
 
 app.use(errorHandler);
 
