@@ -115,6 +115,154 @@ const activities = [
     }
 ];
 const refreshTokens = new Map();
+let companyProfile = {
+    legalName: "Travel Start Holdings (Pty) Ltd",
+    tradingName: "Travel Start",
+    contactEmail: "ops@travelstart.com",
+    contactPhone: "+27 11 123 4567",
+    address: {
+        line1: "1 Travel Start Way",
+        line2: "Rosebank",
+        city: "Johannesburg",
+        country: "South Africa"
+    },
+    pos: {
+        country: "TBD",
+        city: "TBD",
+        market: "TBD"
+    }
+};
+const partners = [
+    {
+        id: "p-001",
+        name: "Emirates",
+        type: "airline",
+        market: "UAE",
+        status: "planned"
+    },
+    {
+        id: "p-002",
+        name: "Qatar Airways",
+        type: "airline",
+        market: "Qatar",
+        status: "planned"
+    },
+    {
+        id: "p-003",
+        name: "Travel Start B2B Network",
+        type: "agency",
+        market: "Global",
+        status: "active"
+    }
+];
+function createPartnerId() {
+    return `p-${Math.random().toString(36).slice(2, 10)}`;
+}
+const agents = [
+    {
+        id: "a-001",
+        fullName: "Travel Start Agent",
+        email: "agent@travelstart.com",
+        officeId: "DXB123",
+        agentId: "AG-4581",
+        role: "agent",
+        status: "active"
+    },
+    {
+        id: "a-002",
+        fullName: "NDC Supervisor",
+        email: "supervisor@travelstart.com",
+        officeId: "DXB123",
+        agentId: "AG-6002",
+        role: "supervisor",
+        status: "active"
+    }
+];
+function createAgentId() {
+    return `a-${Math.random().toString(36).slice(2, 10)}`;
+}
+const capabilities = [
+    {
+        id: "cap-001",
+        key: "offer_search",
+        name: "Offer Search",
+        category: "Shopping",
+        description: "Search for available offers and itineraries.",
+        status: "planned"
+    },
+    {
+        id: "cap-002",
+        key: "offer_price",
+        name: "Offer Price",
+        category: "Shopping",
+        description: "Price and reprice offers before order creation.",
+        status: "planned"
+    },
+    {
+        id: "cap-003",
+        key: "order_create",
+        name: "Order Create",
+        category: "Order",
+        description: "Create orders from selected offers.",
+        status: "planned"
+    },
+    {
+        id: "cap-004",
+        key: "order_retrieve",
+        name: "Order Retrieve",
+        category: "Order",
+        description: "Retrieve existing orders and details.",
+        status: "planned"
+    },
+    {
+        id: "cap-005",
+        key: "order_change",
+        name: "Order Change",
+        category: "Order",
+        description: "Modify an existing order or itinerary.",
+        status: "planned"
+    },
+    {
+        id: "cap-006",
+        key: "order_cancel",
+        name: "Order Cancel/Refund",
+        category: "Order",
+        description: "Cancel or refund orders.",
+        status: "planned"
+    },
+    {
+        id: "cap-007",
+        key: "payment",
+        name: "Payment",
+        category: "Payments",
+        description: "Collect payment and settle orders.",
+        status: "planned"
+    },
+    {
+        id: "cap-008",
+        key: "ticketing",
+        name: "Ticketing",
+        category: "Fulfillment",
+        description: "Issue tickets for confirmed orders.",
+        status: "planned"
+    },
+    {
+        id: "cap-009",
+        key: "seat_selection",
+        name: "Seat Selection",
+        category: "Servicing",
+        description: "Select and update seats.",
+        status: "not_supported"
+    },
+    {
+        id: "cap-010",
+        key: "ancillaries",
+        name: "Ancillaries",
+        category: "Servicing",
+        description: "Add baggage and extra services.",
+        status: "planned"
+    }
+];
 export const dataStore = {
     async findUserByCredentials(officeId, agentId) {
         return users.find((u) => u.officeId === officeId && u.agentId === agentId) ?? null;
@@ -160,5 +308,51 @@ export const dataStore = {
     },
     async revokeRefreshToken(token) {
         refreshTokens.delete(token);
+    },
+    getCompanyProfile() {
+        return companyProfile;
+    },
+    updateCompanyProfile(profile) {
+        companyProfile = { ...profile };
+        return companyProfile;
+    },
+    getPartners() {
+        return partners.slice();
+    },
+    addPartner(payload) {
+        const record = { id: createPartnerId(), ...payload };
+        partners.push(record);
+        return record;
+    },
+    removePartner(id) {
+        const index = partners.findIndex((partner) => partner.id === id);
+        if (index === -1) {
+            return null;
+        }
+        const [removed] = partners.splice(index, 1);
+        return removed;
+    },
+    getAgents() {
+        return agents.slice();
+    },
+    addAgent(payload) {
+        const record = { id: createAgentId(), ...payload };
+        agents.unshift(record);
+        return record;
+    },
+    removeAgent(id) {
+        const index = agents.findIndex((agent) => agent.id === id);
+        if (index === -1) {
+            return null;
+        }
+        const [removed] = agents.splice(index, 1);
+        return removed;
+    },
+    getCapabilities() {
+        return capabilities.slice();
+    },
+    updateCapabilities(items) {
+        capabilities.splice(0, capabilities.length, ...items);
+        return capabilities.slice();
     }
 };
