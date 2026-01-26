@@ -49,10 +49,11 @@ router.post("/login", async (req, res, next) => {
 
     const refreshToken = await createRefreshToken(user.id);
 
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
       maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000
     });
 
@@ -89,10 +90,11 @@ router.post("/refresh", async (req, res, next) => {
 
     const newRefreshToken = await rotateRefreshToken(record.token, user.id);
 
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
       maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000
     });
 
