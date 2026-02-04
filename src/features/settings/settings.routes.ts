@@ -51,6 +51,23 @@ const capabilitySchema = z.object({
   status: z.enum(["available", "planned", "not_supported"])
 });
 
+const ndcEndpointSchema = z.object({
+  endpoint: z.string().min(1),
+  username: z.string().min(1),
+  password: z.string().min(1),
+  enabled: z.boolean()
+});
+
+const ndcSchema = z.object({
+  environment: z.enum(["sandbox", "production"]),
+  version: z.string().min(1),
+  schemaSource: z.literal("XSD"),
+  adoRegistrationId: z.string().min(1),
+  zendeskUrl: z.string().min(1),
+  sandbox: ndcEndpointSchema,
+  production: ndcEndpointSchema
+});
+
 router.get("/settings/company", (_req, res) => {
   res.json(dataStore.getCompanyProfile());
 });
@@ -127,6 +144,37 @@ router.put("/settings/capabilities", (req, res, next) => {
     const payload = z.array(capabilitySchema).parse(req.body);
     const updated = dataStore.updateCapabilities(payload);
     return res.json({ items: updated });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/settings/ndc", (_req, res) => {
+  res.json(dataStore.getNdcConfig());
+});
+
+router.put("/settings/ndc", (req, res, next) => {
+  try {
+    const payload = ndcSchema.parse(req.body);
+    const updated = dataStore.updateNdcConfig(payload);
+    return res.json(updated);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/settings/ndc/test", (req, res, next) => {
+  try {
+    const payload = z.object({ environment: z.enum(["sandbox", "production"]) }).parse(req.body);
+    const config = dataStore.getNdcConfig();
+    const target = payload.environment === "sandbox" ? config.sandbox : config.production;
+
+    return res.json({
+      environment: payload.environment,
+      endpoint: target.endpoint,
+      status: target.endpoint ? "ready" : "missing_endpoint",
+      message: target.endpoint ? "Connection settings saved." : "Endpoint missing."
+    });
   } catch (error) {
     return next(error);
   }

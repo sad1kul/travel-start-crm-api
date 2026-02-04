@@ -107,6 +107,26 @@ export interface CapabilityRecord {
   status: CapabilityStatus;
 }
 
+export type NdcEnvironment = "sandbox" | "production";
+export type NdcSchemaSource = "XSD";
+
+export interface NdcEndpointConfig {
+  endpoint: string;
+  username: string;
+  password: string;
+  enabled: boolean;
+}
+
+export interface NdcConfig {
+  environment: NdcEnvironment;
+  version: string;
+  schemaSource: NdcSchemaSource;
+  adoRegistrationId: string;
+  zendeskUrl: string;
+  sandbox: NdcEndpointConfig;
+  production: NdcEndpointConfig;
+}
+
 type RefreshTokenRecord = {
   token: string;
   userId: string;
@@ -390,6 +410,26 @@ const capabilities: CapabilityRecord[] = [
   }
 ];
 
+let ndcConfig: NdcConfig = {
+  environment: "sandbox",
+  version: "17.2",
+  schemaSource: "XSD",
+  adoRegistrationId: "PENDING-ADO",
+  zendeskUrl: "https://emirates.zendesk.com",
+  sandbox: {
+    endpoint: "https://sandbox-ndc.accelya.example/ndc",
+    username: "sandbox_user",
+    password: "sandbox_pass",
+    enabled: false
+  },
+  production: {
+    endpoint: "https://ndc.emirates.example/ndc",
+    username: "prod_user",
+    password: "prod_pass",
+    enabled: false
+  }
+};
+
 export const dataStore = {
   async findUserByCredentials(officeId: string, agentId: string) {
     return users.find((u) => u.officeId === officeId && u.agentId === agentId) ?? null;
@@ -481,5 +521,12 @@ export const dataStore = {
   updateCapabilities(items: CapabilityRecord[]) {
     capabilities.splice(0, capabilities.length, ...items);
     return capabilities.slice();
+  },
+  getNdcConfig() {
+    return ndcConfig;
+  },
+  updateNdcConfig(payload: NdcConfig) {
+    ndcConfig = { ...payload };
+    return ndcConfig;
   }
 };
